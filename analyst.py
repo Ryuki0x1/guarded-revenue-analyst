@@ -241,6 +241,29 @@ def model_query(path: Path, question: str, model: str, proposer=cloud_proposal) 
     raise AssertionError("unreachable")
 
 
+def explain_result(result: dict) -> str:
+    """Describe only returned values; SQL meaning and units require human review."""
+    rows, columns = result["rows"], result["columns"]
+    if not rows:
+        return "The query returned no rows. Check the SQL and filters before drawing conclusions."
+    preview = []
+    shortened = False
+    for row in rows[:5]:
+        fields = []
+        for name, value in zip(columns, row):
+            field = f"{name}={json.dumps(value, ensure_ascii=True)}"
+            if len(", ".join([*fields, field])) > 500:
+                shortened = True
+                break
+            fields.append(field)
+        preview.append("(" + (", ".join(fields) or "details omitted") + ")")
+    count = f"{len(rows)} row" + ("" if len(rows) == 1 else "s")
+    limit = " The result was truncated; additional rows exist." if result["truncated"] else ""
+    partial = " Some preview text was shortened." if shortened else ""
+    shown = "All returned rows" if len(rows) <= 5 else "First 5 returned rows"
+    return f"The query returned {count}. {shown}: {'; '.join(preview)}.{partial}{limit} Check the SQL, units, and filters before relying on this result."
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description="Query a fictional revenue database safely.")
     parser.add_argument("--db", type=Path, default=Path("revenue_demo.db"))
@@ -262,14 +285,15 @@ def main(argv=None):
             if args.sql and args.provider:
                 raise ValueError("Choose either --sql or --provider")
             if args.sql:
-                sql, explanation = args.sql, "Direct SQL proposal; independently checked by the read-only guard."
+                sql = args.sql
             elif args.provider:
                 sql, result = model_query(args.db, args.question, args.provider)
-                explanation = "Model-proposed SQL; inspect the SQL and results before relying on them."
             else:
                 sql, explanation = select_template(args.question)
             if not args.provider:
                 result = execute_readonly(args.db, sql)
+            if args.sql or args.provider:
+                explanation = explain_result(result)
             print(json.dumps({"as_of": AS_OF, "sql": sql, "explanation": explanation, **result}, indent=2, allow_nan=False))
         return 0
     except (OSError, ValueError, QueryRejected, QueryInvalid) as exc:

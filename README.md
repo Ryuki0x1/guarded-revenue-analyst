@@ -34,7 +34,7 @@ Model proposals receive the same guard checks as direct SQL. The model receives 
 
 The guard requires a single statement starting with SELECT, opens the database in SQLite `mode=ro`, denies all authorizer actions except selected reads and functions, and enforces query time, SQL length, result row, column and byte limits. `execute()` rejects multiple statements. Tests cover writes, schema introspection, unknown functions, recursive queries, excessive work, truncation and unsupported prompt-injection text. The controls are defense in depth, not a hardened public multi-tenant sandbox: the time limit is approximate, and the process still has the user's OS permissions. Only use a trusted local database with the documented schema; do not expose this demo directly to the internet or use customer data.
 
-The results are generated from the fixture, not business records. The template explanation identifies the measure and date scope; model mode provides a generic caution and makes no guarantee that the SQL matches the user's question. Check SQL and results manually.
+The results are generated from the fixture, not business records. The template explanation identifies the measure and date scope. For provider-generated and direct SQL, a deterministic explanation reports the row count and up to five returned rows, flags truncation or shortened text, and reminds you to check SQL, units and filters. It does not infer business meaning or guarantee that the SQL matches the question; check SQL and results manually.
 
 ## Status
 

@@ -6,7 +6,7 @@ from contextlib import closing
 from pathlib import Path
 from unittest.mock import patch
 
-from analyst import QUERIES, QueryInvalid, QueryRejected, cloud_proposal, execute_readonly, model_query, seed, select_template
+from analyst import QUERIES, QueryInvalid, QueryRejected, cloud_proposal, execute_readonly, explain_result, model_query, seed, select_template
 
 
 class AnalystTests(unittest.TestCase):
@@ -72,6 +72,18 @@ class AnalystTests(unittest.TestCase):
         result = execute_readonly(self.path, "SELECT id FROM accounts WHERE id = -1")
         self.assertEqual(result["rows"], [])
         self.assertFalse(result["truncated"])
+
+    def test_explanation_is_grounded_in_results_and_discloses_truncation(self):
+        result = {"columns": ["region", "revenue_cents"], "rows": [["West", 4200], ["East", 1200]], "truncated": True}
+        text = explain_result(result)
+        self.assertIn('region="West"', text)
+        self.assertIn("revenue_cents=4200", text)
+        self.assertIn('region="East"', text)
+        self.assertIn("2 rows", text)
+        self.assertIn("truncated", text)
+        self.assertNotIn("highest", text)
+        self.assertIn("no rows", explain_result({"columns": ["region"], "rows": [], "truncated": False}))
+        self.assertIn("shortened", explain_result({"columns": ["name"], "rows": [["x" * 600]], "truncated": False}))
 
     def test_blob_output_is_rejected(self):
         with self.assertRaises(QueryRejected):
