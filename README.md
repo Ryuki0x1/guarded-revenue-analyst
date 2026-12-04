@@ -1,6 +1,6 @@
 <div align="center">
 
-![Guarded Revenue Analyst](https://capsule-render.vercel.app/api?type=rect&color=1b2028&height=150&section=header&text=Guarded%20Revenue%20Analyst&fontSize=36&fontColor=dce6f4&fontAlignY=50)
+![Guarded Revenue Analyst](https://capsule-render.vercel.app/api?type=waving&color=0:1C63A0,100:77438C&height=190&section=header&text=Guarded%20Revenue%20Analyst&fontSize=36&fontColor=ffffff&fontAlignY=38&animation=fadeIn)
 
 **Revenue questions, inspectable SQL, and a read-only execution boundary.**
 
@@ -29,6 +29,10 @@ flowchart LR
 ```
 
 ## Try it locally
+
+The example below renders the real offline CLI result for a fictional revenue database. It shows the generated SQL and all three returned rows.
+
+![Rendered fictional CLI output showing SQL and pipeline by stage](https://raw.githubusercontent.com/Ryuki0x1/readme-screenshots/main/revenue-analyst-query.png)
 
 Requires Python 3.11 or newer. From this directory:
 
@@ -64,3 +68,5 @@ The results are generated from the fixture, not business records. The template e
 ## Status
 
 This is a local demonstration. Both cloud providers were tested with fictional data; deployment has not been verified. The walkthrough video remains deferred. See [SCOPE.md](SCOPE.md) for the project goal.
+
+![Decorative wave](https://capsule-render.vercel.app/api?type=waving&color=0:1C63A0,100:77438C&height=90&section=footer)
