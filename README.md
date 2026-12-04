@@ -1,0 +1,41 @@
+# Guarded revenue analyst
+
+A revenue analysis demo that answers questions against fictional data, shows the SQL, and checks every query at an independent SQLite execution boundary. The offline planner uses fixed templates; optional Gemini or Groq API calls can propose SQL for broader questions.
+
+```mermaid
+flowchart LR
+  Q[Question] --> P[Offline templates or optional cloud model]
+  P --> G[Read-only SQL guard]
+  G -->|Allowed| D[(Fictional SQLite)]
+  G -->|Rejected| E[Error without execution]
+  D --> R[SQL, results and explanation]
+```
+
+## Run locally
+
+Requires Python 3.11 or newer; no packages, account or API key are required. From this directory:
+
+```sh
+python analyst.py seed
+python analyst.py examples
+python analyst.py ask "show monthly revenue"
+python analyst.py ask "how much open pipeline is in each opportunity stage?"
+python analyst.py ask --sql "SELECT region, count(*) AS accounts FROM accounts GROUP BY region"
+python -m unittest -v
+```
+
+`seed` creates `revenue_demo.db` only if it does not exist. Specify a different path with `--db` before the subcommand. All names are fictional; the random seed is fixed, the demo as-of date is 2026-12-31, and monetary amounts are USD cents. Accounts belong to one industry and region; open opportunities are Discovery, Qualified or Proposal. Closed Won and Closed Lost are excluded from open pipeline. Bookings correspond to closed-won opportunities; their booking date is the opportunity close date. This simulated snapshot has no historical stage transitions.
+
+The offline planner accepts the names printed by `examples` and a few documented question variants; it rejects unsupported questions rather than inventing an answer. For broader questions, create `.env.local` in this folder from `.env.example` and add `GEMINI_API_KEY` or `GROQ_API_KEY`. Run `python analyst.py ask "Which regions have the most booked revenue?" --provider gemini` (or `--provider groq`). The question and schema are sent to the chosen cloud provider; use fictional inputs only. The file is Git-ignored; do not paste keys into chat or commit them. Confirm your provider account and selected model have a free quota and no paid billing before use; the application cannot verify billing status. Gemini is the primary option; Groq is an explicit backup, never an automatic fallback.
+
+Model proposals receive the same guard checks as direct SQL. The model receives at most one correction attempt for a SQL syntax or schema error; policy denials are not retried. On 4 December 2026, Gemini (`gemini-3.5-flash-lite`) and Groq (`openai/gpt-oss-20b`) each matched five fictional question results against reference queries. Each also corrected a deliberately invalid first SQL proposal in a controlled test. Earlier Gemini Flash and Flash-Lite models returned HTTP 503; the successful model is a different Flash-Lite version. See [EVALUATION.md](EVALUATION.md) for method and limitations.
+
+## Safety and limits
+
+The guard requires a single statement starting with SELECT, opens the database in SQLite `mode=ro`, denies all authorizer actions except selected reads and functions, and enforces query time, SQL length, result row, column and byte limits. `execute()` rejects multiple statements. Tests cover writes, schema introspection, unknown functions, recursive queries, excessive work, truncation and unsupported prompt-injection text. The controls are defense in depth, not a hardened public multi-tenant sandbox: the time limit is approximate, and the process still has the user's OS permissions. Only use a trusted local database with the documented schema; do not expose this demo directly to the internet or use customer data.
+
+The results are generated from the fixture, not business records. The template explanation identifies the measure and date scope; model mode provides a generic caution and makes no guarantee that the SQL matches the user's question. Check SQL and results manually.
+
+## Status
+
+This is a local demonstration. Both cloud providers were tested with fictional data; deployment has not been verified. The walkthrough video remains deferred. See [SCOPE.md](SCOPE.md) for the project goal.
