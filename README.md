@@ -1,3 +1,18 @@
+<div align="center">
+
+![Guarded Revenue Analyst](https://capsule-render.vercel.app/api?type=rect&color=1b2028&height=150&section=header&text=Guarded%20Revenue%20Analyst&fontSize=36&fontColor=dce6f4&fontAlignY=50)
+
+**Revenue questions, inspectable SQL, and a read-only execution boundary.**
+
+[![Tests](https://github.com/Ryuki0x1/guarded-revenue-analyst/actions/workflows/tests.yml/badge.svg)](https://github.com/Ryuki0x1/guarded-revenue-analyst/actions/workflows/tests.yml)
+![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-425b7a?style=flat-square&logo=python&logoColor=white)
+![SQLite](https://img.shields.io/badge/Database-SQLite-425b7a?style=flat-square&logo=sqlite&logoColor=white)
+![Data: fictional](https://img.shields.io/badge/Data-fictional-425b7a?style=flat-square)
+
+[Try it](#try-it-locally) · [Query path](#query-path) · [Safety and limits](#safety-and-limits) · [AI agent prompt](#use-with-your-ai-agent)
+
+</div>
+
 # Guarded revenue analyst
 
 Ask how much open pipeline is in each stage. The analyst runs a checked SQL query against fictional revenue data and shows the query, rows, and explanation. The offline demo needs only Python.
