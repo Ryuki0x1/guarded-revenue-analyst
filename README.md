@@ -1,6 +1,8 @@
 # Guarded revenue analyst
 
-A revenue analysis demo that answers questions against fictional data, shows the SQL, and checks every query at an independent SQLite execution boundary. The offline planner uses fixed templates; optional Gemini or Groq API calls can propose SQL for broader questions.
+Ask how much open pipeline is in each stage. The analyst runs a checked SQL query against fictional revenue data and shows the query, rows, and explanation. The offline demo needs only Python.
+
+## Query path
 
 ```mermaid
 flowchart LR
@@ -11,20 +13,20 @@ flowchart LR
   D --> R[SQL, results and explanation]
 ```
 
-## Run locally
+## Try it locally
 
-Requires Python 3.11 or newer; no packages, account or API key are required. From this directory:
+Requires Python 3.11 or newer. From this directory:
 
 ```sh
 python analyst.py seed
-python analyst.py examples
-python analyst.py ask "show monthly revenue"
 python analyst.py ask "how much open pipeline is in each opportunity stage?"
-python analyst.py ask --sql "SELECT region, count(*) AS accounts FROM accounts GROUP BY region"
-python -m unittest -v
 ```
 
-`seed` creates `revenue_demo.db` only if it does not exist. Specify a different path with `--db` before the subcommand. All names are fictional; the random seed is fixed, the demo as-of date is 2026-12-31, and monetary amounts are USD cents. Accounts belong to one industry and region; open opportunities are Discovery, Qualified or Proposal. Closed Won and Closed Lost are excluded from open pipeline. Bookings correspond to closed-won opportunities; their booking date is the opportunity close date. This simulated snapshot has no historical stage transitions.
+Run `python analyst.py examples` for supported offline questions or `python -m unittest -v` for the checks. To submit SQL directly, use `python analyst.py ask --sql "SELECT region, count(*) AS accounts FROM accounts GROUP BY region"`.
+
+`seed` creates `revenue_demo.db` once. Use `--db` before the subcommand to select another path. The fictional snapshot uses a fixed seed, an as-of date of 2026-12-31, and USD cents. Open opportunities are Discovery, Qualified, or Proposal. Bookings use the close date of closed-won opportunities. The snapshot has no historical stage transitions.
+
+## Optional model providers
 
 The offline planner accepts the names printed by `examples` and a few documented question variants; it rejects unsupported questions rather than inventing an answer. For broader questions, create `.env.local` in this folder from `.env.example` and add `GEMINI_API_KEY` or `GROQ_API_KEY`. Run `python analyst.py ask "Which regions have the most booked revenue?" --provider gemini` (or `--provider groq`). The question and schema are sent to the chosen cloud provider; use fictional inputs only. The file is Git-ignored; do not paste keys into chat or commit them. Confirm your provider account and selected model have a free quota and no paid billing before use; the application cannot verify billing status. Gemini is the primary option; Groq is an explicit backup, never an automatic fallback.
 
