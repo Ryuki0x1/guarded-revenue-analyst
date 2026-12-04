@@ -30,6 +30,14 @@ The offline planner accepts the names printed by `examples` and a few documented
 
 Model proposals receive the same guard checks as direct SQL. The model receives at most one correction attempt for a SQL syntax or schema error; policy denials are not retried. On 4 December 2026, Gemini (`gemini-3.5-flash-lite`) and Groq (`openai/gpt-oss-20b`) each matched five fictional question results against reference queries. Each also corrected a deliberately invalid first SQL proposal in a controlled test. Earlier Gemini Flash and Flash-Lite models returned HTTP 503; the successful model is a different Flash-Lite version. See [EVALUATION.md](EVALUATION.md) for method and limitations.
 
+## Use with your AI agent
+
+Clone this repository, open it in your agent, and paste:
+
+```text
+Help me set up and use https://github.com/Ryuki0x1/guarded-revenue-analyst for my goal: [describe your goal]. Read the README, scope, and repository instructions first. Check the environment, run the offline tests and fictional examples, and explain the SQL guard and its limits. Default to fictional data and the offline planner. Ask before using a cloud provider, sending data externally, or using a different database. Never request secrets in chat or commit them; check provider pricing before any API use. Explain what was verified.
+```
+
 ## Safety and limits
 
 The guard requires a single statement starting with SELECT, opens the database in SQLite `mode=ro`, denies all authorizer actions except selected reads and functions, and enforces query time, SQL length, result row, column and byte limits. `execute()` rejects multiple statements. Tests cover writes, schema introspection, unknown functions, recursive queries, excessive work, truncation and unsupported prompt-injection text. The controls are defense in depth, not a hardened public multi-tenant sandbox: the time limit is approximate, and the process still has the user's OS permissions. Only use a trusted local database with the documented schema; do not expose this demo directly to the internet or use customer data.
